@@ -1,7 +1,7 @@
 import 'package:expenz/constants/colors.dart';
 import 'package:expenz/constants/constants.dart';
 import 'package:expenz/screens/main_screen.dart';
-import 'package:expenz/screens/user_services.dart';
+import 'package:expenz/services/user_services.dart';
 import 'package:expenz/widgets/custom_button.dart';
 import 'package:flutter/material.dart';
 
