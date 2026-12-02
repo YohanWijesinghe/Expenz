@@ -1,11 +1,13 @@
 import 'package:expenz/constants/colors.dart';
 import 'package:expenz/models/expense_model.dart';
+import 'package:expenz/models/income_model.dart';
 import 'package:expenz/screens/add_new_screen.dart';
 import 'package:expenz/screens/budget_screen.dart';
 import 'package:expenz/screens/home_screen.dart';
 import 'package:expenz/screens/profile_screen.dart';
 import 'package:expenz/screens/transactions_screen.dart';
 import 'package:expenz/services/expense_service.dart';
+import 'package:expenz/services/income_service.dart';
 import 'package:flutter/material.dart';
 
 class MainScreen extends StatefulWidget {
@@ -19,11 +21,19 @@ class _MainScreenState extends State<MainScreen> {
   int _currentPageIndex = 0;
 
   List<Expense> expensesList = [];
+  List<Income> incomeList = [];
 
   void fetchAllExpenses() async {
     List<Expense> loadedExpenses = await ExpenseService().loadExpenses();
     setState(() {
       expensesList = loadedExpenses;
+    });
+  }
+
+  void fetchAllIncome() async {
+    List<Income> loadedIncome = await IncomeService().loadIncome();
+    setState(() {
+      incomeList = loadedIncome;
     });
   }
 
@@ -33,10 +43,18 @@ class _MainScreenState extends State<MainScreen> {
       expensesList.add(newExpense);
     });
   }
+
+  void addNewIncome(Income newIncome) {
+    IncomeService().saveIncome(newIncome, context);
+    setState(() {
+      incomeList.add(newIncome);
+    });
+  }
   @override
   initState() {
     super.initState();
     fetchAllExpenses();
+    fetchAllIncome();
   }
   @override
   Widget build(BuildContext context) {
@@ -45,6 +63,7 @@ class _MainScreenState extends State<MainScreen> {
       TransactionsScreen(),
       AddNewScreen(
         addExpense: addNewExpense,
+        addIncome: addNewIncome,
       ),
       BudgetScreen(),
       ProfileScreen(),

@@ -3,6 +3,7 @@ import 'package:expenz/constants/constants.dart';
 import 'package:expenz/models/expense_model.dart';
 import 'package:expenz/models/income_model.dart';
 import 'package:expenz/services/expense_service.dart';
+import 'package:expenz/services/income_service.dart';
 import 'package:expenz/widgets/custom_button.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -10,9 +11,11 @@ import 'package:intl/intl.dart';
 
 class AddNewScreen extends StatefulWidget {
   final Function(Expense) addExpense;
+  final Function(Income) addIncome;
   const AddNewScreen({
     super.key, 
-    required this.addExpense,
+    required this.addExpense, 
+    required this.addIncome,
   });
 
   @override
@@ -376,22 +379,52 @@ class _AddNewScreenState extends State<AddNewScreen> {
                           GestureDetector(
                             onTap: () async {
                               //save the expense or the income to the shared preferences
-                              List<Expense> loadedExpenses =
-                                  await ExpenseService().loadExpenses();
+                              if (_selectedMethod == 0) {
+                                List<Expense> loadedExpenses =
+                                    await ExpenseService().loadExpenses();
 
-                              //create the expense to store
-                              Expense expense = Expense(
-                                id: loadedExpenses.length + 1,
-                                title: _titleController.text,
-                                description: _descriptionController.text,
-                                amount: _amountController.text.isEmpty
-                                    ? 0
-                                    : double.parse(_amountController.text),
-                                category: _expenseCategory,
-                                date: _selectedDate,
-                                time: _selectedTime,
-                              );
-                              widget.addExpense(expense);
+                                //create the expense to store
+                                Expense expense = Expense(
+                                  id: loadedExpenses.length + 1,
+                                  title: _titleController.text,
+                                  description: _descriptionController.text,
+                                  amount: _amountController.text.isEmpty
+                                      ? 0
+                                      : double.parse(_amountController.text),
+                                  category: _expenseCategory,
+                                  date: _selectedDate,
+                                  time: _selectedTime,
+                                );
+                                widget.addExpense(expense);
+
+                                //clear the feilds
+                                _titleController.clear();
+                                _amountController.clear();
+                                _descriptionController.clear();
+                              } else {
+                                //load incomes
+                                List<Income> loadedIncomes =
+                                    await IncomeService().loadIncome();
+                                //create the income to store
+                                Income income = Income(
+                                  id: loadedIncomes.length + 1,
+                                  title: _titleController.text,
+                                  description: _descriptionController.text,
+                                  amount: _amountController.text.isEmpty
+                                      ? 0
+                                      : double.parse(_amountController.text),
+                                  category: _incomeCategory,
+                                  date: _selectedDate,
+                                  time: _selectedTime,
+                                );
+                                //save the income to the shared preferences
+                                widget.addIncome(income);
+
+                                //clear the feilds
+                                _titleController.clear();
+                                _amountController.clear();
+                                _descriptionController.clear();
+                              }
                             },
                             child: CustomButton(
                               buttonName: "Add",
