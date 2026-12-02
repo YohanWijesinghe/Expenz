@@ -2,13 +2,18 @@ import 'package:expenz/constants/colors.dart';
 import 'package:expenz/constants/constants.dart';
 import 'package:expenz/models/expense_model.dart';
 import 'package:expenz/models/income_model.dart';
+import 'package:expenz/services/expense_service.dart';
 import 'package:expenz/widgets/custom_button.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 class AddNewScreen extends StatefulWidget {
-  const AddNewScreen({super.key});
+  final Function(Expense) addExpense;
+  const AddNewScreen({
+    super.key, 
+    required this.addExpense,
+  });
 
   @override
   State<AddNewScreen> createState() => _AddNewScreenState();
@@ -366,14 +371,32 @@ class _AddNewScreenState extends State<AddNewScreen> {
                             ],
                           ),
                           SizedBox(height: 20),
-                          Divider(
-                            color: kLightGrey,
-                            thickness: 5,
-                          ),
+                          Divider(color: kLightGrey, thickness: 5),
                           SizedBox(height: 20),
-                          CustomButton(
-                            buttonName: "Add", 
-                            buttonColor: _selectedMethod == 0 ? kRed : kGreen,
+                          GestureDetector(
+                            onTap: () async {
+                              //save the expense or the income to the shared preferences
+                              List<Expense> loadedExpenses =
+                                  await ExpenseService().loadExpenses();
+
+                              //create the expense to store
+                              Expense expense = Expense(
+                                id: loadedExpenses.length + 1,
+                                title: _titleController.text,
+                                description: _descriptionController.text,
+                                amount: _amountController.text.isEmpty
+                                    ? 0
+                                    : double.parse(_amountController.text),
+                                category: _expenseCategory,
+                                date: _selectedDate,
+                                time: _selectedTime,
+                              );
+                              widget.addExpense(expense);
+                            },
+                            child: CustomButton(
+                              buttonName: "Add",
+                              buttonColor: _selectedMethod == 0 ? kRed : kGreen,
+                            ),
                           ),
                         ],
                       ),

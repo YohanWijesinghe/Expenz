@@ -1,0 +1,70 @@
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:expenz/models/expense_model.dart';
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class ExpenseService {
+  List<Expense> expensesList = [];
+
+  static String _expenseKey = 'expenses';
+
+  Future<void> saveExpenses(Expense expense, BuildContext context) async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      List<String>? existingExpenses = prefs.getStringList(_expenseKey);
+
+      //Convert the existing expenses to a list of Expense objects
+      List<Expense> existingExpenseObjects = [];
+
+      if (existingExpenses != null) {
+        existingExpenseObjects = existingExpenses
+            .map((e) => Expense.fromJSON(json.decode(e)))
+            .toList();
+      }
+
+      //Add the new expense to the list
+      existingExpenseObjects.add(expense);
+
+      //Convert the list of Expense object back to a list of strings
+      List<String> updatedExpense = existingExpenseObjects
+          .map((e) => json.encode(e.toJSON()))
+          .toList();
+      await prefs.setStringList(_expenseKey, updatedExpense);
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Expense saved successfully!'),
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
+    } catch (error) {
+      print(error.toString());
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error on Adding Expense!'),
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
+    }
+  }
+  //Lead the expense from shared preferences
+  Future<List<Expense>> loadExpenses() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    List<String>? existingExpenses = prefs.getStringList(_expenseKey);
+    //Convert the existing expenses to a list of Expense objects
+    List<Expense> loadedExpenses = [];
+    if(existingExpenses != null) {
+      loadedExpenses = existingExpenses
+          .map((e) => Expense.fromJSON(json.decode(e)))
+          .toList();
+    }
+
+    return loadedExpenses;
+  }
+}

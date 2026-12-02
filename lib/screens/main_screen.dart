@@ -1,9 +1,11 @@
 import 'package:expenz/constants/colors.dart';
+import 'package:expenz/models/expense_model.dart';
 import 'package:expenz/screens/add_new_screen.dart';
 import 'package:expenz/screens/budget_screen.dart';
 import 'package:expenz/screens/home_screen.dart';
 import 'package:expenz/screens/profile_screen.dart';
 import 'package:expenz/screens/transactions_screen.dart';
+import 'package:expenz/services/expense_service.dart';
 import 'package:flutter/material.dart';
 
 class MainScreen extends StatefulWidget {
@@ -15,12 +17,35 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   int _currentPageIndex = 0;
+
+  List<Expense> expensesList = [];
+
+  void fetchAllExpenses() async {
+    List<Expense> loadedExpenses = await ExpenseService().loadExpenses();
+    setState(() {
+      expensesList = loadedExpenses;
+    });
+  }
+
+  void addNewExpense(Expense newExpense) {
+    ExpenseService().saveExpenses(newExpense, context);
+    setState(() {
+      expensesList.add(newExpense);
+    });
+  }
+  @override
+  initState() {
+    super.initState();
+    fetchAllExpenses();
+  }
   @override
   Widget build(BuildContext context) {
     final List<Widget> pages = [
       HomeScreen(),
       TransactionsScreen(),
-      AddNewScreen(),
+      AddNewScreen(
+        addExpense: addNewExpense,
+      ),
       BudgetScreen(),
       ProfileScreen(),
     ];
