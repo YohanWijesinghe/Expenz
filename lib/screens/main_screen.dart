@@ -64,6 +64,38 @@ class _MainScreenState extends State<MainScreen> {
       incomeList.remove(income);
     });
   }
+
+  // Calculate total expenses by category
+  Map<ExpenseCategory, double> calculateTotalExpensesByCategory() {
+    Map<ExpenseCategory, double> categoryTotals = {
+      ExpenseCategory.food: 0,
+      ExpenseCategory.transport: 0,
+      ExpenseCategory.health: 0,
+      ExpenseCategory.shopping: 0,
+      ExpenseCategory.subscription: 0,
+    };
+
+    for(Expense expense in expensesList) {
+      categoryTotals[expense.category] = (categoryTotals[expense.category] ?? 0) + expense.amount;
+    }
+    return categoryTotals;
+  }
+
+  // Calculate total income by category
+  Map<IncomeCategory, double> calculateTotalIncomeByCategory() {
+    Map<IncomeCategory, double> categoryTotals = {
+      IncomeCategory.salary: 0,
+      IncomeCategory.freelance: 0,
+      IncomeCategory.passive: 0,
+      IncomeCategory.sales: 0,
+    };
+
+    for(Income income in incomeList) {
+      categoryTotals[income.category] = (categoryTotals[income.category] ?? 0) + income.amount;
+    }
+    return categoryTotals;
+  }
+
   @override
   initState() {
     super.initState();
@@ -87,7 +119,10 @@ class _MainScreenState extends State<MainScreen> {
         addExpense: addNewExpense,
         addIncome: addNewIncome,
       ),
-      BudgetScreen(),
+      BudgetScreen(
+        expenseCategoryTotals: calculateTotalExpensesByCategory(),
+        incomeCategoryTotals: calculateTotalIncomeByCategory(), 
+      ),
       ProfileScreen(),
     ];
     return Scaffold(
