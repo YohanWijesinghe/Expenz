@@ -52,7 +52,7 @@ class ExpenseCard extends StatelessWidget {
                 expenseCategoryImages[category]!,
                 width: 30,
                 height: 30,
-                fit: BoxFit.cover,
+                //fit: BoxFit.cover,
               ),
             ),
           ),

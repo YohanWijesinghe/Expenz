@@ -9,7 +9,7 @@ final Map<IncomeCategory, String> incomeCategoryImages = {
   IncomeCategory.sales: "assets/images/bag.png",
 };
 
-final Map<IncomeCategory, Color> incomeCategoryColor = {
+final Map<IncomeCategory, Color> incomeCategoryColors = {
   IncomeCategory.freelance: const Color(0xFFE57373),
   IncomeCategory.passive: const Color(0xFF81C784),
   IncomeCategory.sales: const Color(0xFF64B5F6),

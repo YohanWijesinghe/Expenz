@@ -51,6 +51,7 @@ class IncomeService {
       }
     }
   }
+
   //load the income from shared preferences
   Future<List<Income>> loadIncome() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -65,5 +66,50 @@ class IncomeService {
     }
 
     return existingIncomeObjects;
+  }
+
+  //delete the income from shared preferences
+  Future<void> deleteIncome(int id, BuildContext context) async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      List<String>? existingIncome = prefs.getStringList(_incomeKey);
+
+      //convert the existing income to a list of Income objects
+      List<Income> existingIncomeObjects = [];
+      if (existingIncome != null) {
+        existingIncomeObjects = existingIncome
+            .map((e) => Income.fromJSON(json.decode(e)))
+            .toList();
+      }
+
+      //remove the income with the given id from the list
+      existingIncomeObjects.removeWhere((income) => income.id == id);
+
+      //convert the list of Income objects back to a list of strings
+      List<String> updatedIncome = existingIncomeObjects
+          .map((e) => json.encode(e.toJSON()))
+          .toList();
+      //save the updated income list to shared preferences
+      await prefs.setStringList(_incomeKey, updatedIncome);
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Income deleted successfully!'),
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
+    } catch (error) {
+      debugPrint(error.toString());
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error on Deleting Income!'),
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
+    }
   }
 }

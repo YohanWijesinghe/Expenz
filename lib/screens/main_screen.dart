@@ -57,6 +57,13 @@ class _MainScreenState extends State<MainScreen> {
       expensesList.remove(expense);
     });
   }
+
+  void removeIncome(Income income) {
+    IncomeService().deleteIncome(income.id, context);
+    setState(() {
+      incomeList.remove(income);
+    });
+  }
   @override
   initState() {
     super.initState();
@@ -69,7 +76,9 @@ class _MainScreenState extends State<MainScreen> {
       HomeScreen(),
       TransactionsScreen(
         expensesList: expensesList,
+        incomeList: incomeList,
         onDismissedExpense: removeExpense,
+        onDismissedIncome: removeIncome,
       ),
       AddNewScreen(
         addExpense: addNewExpense,
