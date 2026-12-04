@@ -73,7 +73,10 @@ class _MainScreenState extends State<MainScreen> {
   @override
   Widget build(BuildContext context) {
     final List<Widget> pages = [
-      HomeScreen(),
+      HomeScreen(
+        expensesList: expensesList,
+        incomeList: incomeList,
+      ),
       TransactionsScreen(
         expensesList: expensesList,
         incomeList: incomeList,
