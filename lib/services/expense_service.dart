@@ -53,18 +53,61 @@ class ExpenseService {
       }
     }
   }
+
   //Lead the expense from shared preferences
   Future<List<Expense>> loadExpenses() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     List<String>? existingExpenses = prefs.getStringList(_expenseKey);
     //Convert the existing expenses to a list of Expense objects
     List<Expense> loadedExpenses = [];
-    if(existingExpenses != null) {
+    if (existingExpenses != null) {
       loadedExpenses = existingExpenses
           .map((e) => Expense.fromJSON(json.decode(e)))
           .toList();
     }
 
     return loadedExpenses;
+  }
+
+  // Delete an expense from shared preferences by its ID.
+  Future<void> deleteExpense(int id, BuildContext context) async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      List<String> existingExpenses = prefs.getStringList(_expenseKey) ?? [];
+      List<Expense> exsistingExpenseObjects = [];
+      if (existingExpenses != null) {
+        exsistingExpenseObjects = existingExpenses
+            .map((e) => Expense.fromJSON(json.decode(e)))
+            .toList();
+      }
+
+      // Remove the expense with the given ID from the list.
+      exsistingExpenseObjects.removeWhere((expense) => expense.id == id);
+
+      List<String> updatedExpenses = exsistingExpenseObjects
+          .map((e) => json.encode(e.toJSON()))
+          .toList();
+
+      await prefs.setStringList(_expenseKey, updatedExpenses);
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Expense deleted successfully!'),
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
+    } catch (error) {
+      print(error.toString());
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error on Deleting Expense!'),
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
+    }
   }
 }

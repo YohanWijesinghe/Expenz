@@ -50,6 +50,13 @@ class _MainScreenState extends State<MainScreen> {
       incomeList.add(newIncome);
     });
   }
+
+  void removeExpense(Expense expense) {
+    ExpenseService().deleteExpense(expense.id, context);
+    setState(() {
+      expensesList.remove(expense);
+    });
+  }
   @override
   initState() {
     super.initState();
@@ -60,7 +67,10 @@ class _MainScreenState extends State<MainScreen> {
   Widget build(BuildContext context) {
     final List<Widget> pages = [
       HomeScreen(),
-      TransactionsScreen(),
+      TransactionsScreen(
+        expensesList: expensesList,
+        onDismissedExpense: removeExpense,
+      ),
       AddNewScreen(
         addExpense: addNewExpense,
         addIncome: addNewIncome,
