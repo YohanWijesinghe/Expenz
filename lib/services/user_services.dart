@@ -44,6 +44,13 @@ class UserServices {
     String? userName = pref.getString("username");
     String? email = pref.getString("email");
 
-    return {"username" : userName! , "email" : email!};
+    return {"username": userName!, "email": email!};
+  }
+
+  //remove the username and email from shared preference
+  static Future<void> clearUserData() async {
+    SharedPreferences pref = await SharedPreferences.getInstance();
+    await pref.remove('username');
+    await pref.remove('email');
   }
 }

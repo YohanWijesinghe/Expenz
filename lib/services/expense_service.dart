@@ -110,4 +110,32 @@ class ExpenseService {
       }
     }
   }
+
+  //delete all expenses from shared preference
+
+  Future<void> deleteAllExpenses(BuildContext context) async {
+    try {
+      SharedPreferences pref = await SharedPreferences.getInstance();
+      await pref.remove(_expenseKey);
+
+      //show message
+      if(context.mounted){
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('All Expense Deleted!'),
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
+    } catch (error) {
+      if(context.mounted){
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error Deleting Expenses!'),
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
+    }
+  }
 }
